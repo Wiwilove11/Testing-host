@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>¿Santa, Grinch o duende?</title>
+<style>
+:root{--bg:#fff8f0;--card:#ffffff;--text:#2a1a14;--muted:#7a6559;--accent:#c62828;--line:#ecd9c8;--btn:#fff1e3;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#16110f;--card:#221a17;--text:#f6ebe3;--muted:#b8a396;--accent:#ef5350;--line:#3a2d27;--btn:#2d221d}}
+:root[data-theme="dark"]{--bg:#16110f;--card:#221a17;--text:#f6ebe3;--muted:#b8a396;--accent:#ef5350;--line:#3a2d27;--btn:#2d221d}
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%;background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+main{max-width:480px;margin:0 auto;padding:20px 16px 32px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:22px 18px}
+h1{font-size:26px;margin:0 0 8px;line-height:1.2}
+p{line-height:1.5;margin:0 0 16px}
+.muted{color:var(--muted);font-size:14px}
+.bar{height:6px;background:var(--line);border-radius:3px;overflow:hidden;margin:6px 0 18px}
+.bar i{display:block;height:100%;background:var(--accent);transition:width .3s}
+.opt,.go{display:block;width:100%;text-align:left;font:inherit;font-size:17px;color:var(--text);background:var(--btn);border:1px solid var(--line);border-radius:14px;padding:15px 14px;margin:0 0 10px;cursor:pointer}
+.opt:active,.go:active{transform:scale(.98)}
+.go{background:var(--accent);color:#fff;border-color:var(--accent);text-align:center;font-weight:600}
+.big{font-size:72px;text-align:center;margin:4px 0}
+.res h1{text-align:center}
+.pts{display:flex;gap:8px;margin:14px 0 18px}
+.pts div{flex:1;text-align:center;background:var(--btn);border:1px solid var(--line);border-radius:12px;padding:10px 4px;font-size:14px}
+</style>
+</head>
+<body>
+<main><div class="card" id="app"></div></main>
+<script>
+var Q=[
+["Es viernes por la noche en diciembre. ¿Qué haces?",[["g","Me quedo en casa, en silencio"],["s","Organizo una cena para todos"],["d","Salgo a ver luces y a cantar"]]],
+["Suena un villancico en la tienda…",[["d","Bailo en medio del pasillo"],["s","Sonrío y lo tarareo"],["g","Quiero que lo apaguen ya"]]],
+["Tu plan perfecto para Navidad:",[["g","Que pase cuanto antes"],["d","Decorar todo desde noviembre"],["s","Cocinar y repartir regalos"]]],
+["Te regalan un jersey navideño horrible:",[["d","Me lo pongo ya y lo luzco"],["g","Lo escondo al fondo del armario"],["s","Doy las gracias y lo llevo con cariño"]]],
+["Tu mayor talento:",[["s","Hacer sentir especial a la gente"],["d","Contagiar energía"],["g","Detectar lo que molesta de todo"]]],
+["Tu comida navideña ideal:",[["d","Galletas y dulces sin parar"],["s","Un gran banquete para todos"],["g","Las sobras, y sin compañía"]]],
+["Alguien canta villancicos fatal a tu lado:",[["d","Me uno y cantamos más fuerte"],["g","Pongo cara de funeral"],["s","Aplaudo cuando termina"]]],
+["Tu mejor momento del día:",[["g","De madrugada, sin ruido"],["d","A primera hora, con ganas"],["s","Al anochecer, con todos juntos"]]],
+["El centro comercial en diciembre es…",[["g","Un infierno"],["d","Una fiesta enorme"],["s","Gente buscando regalos: me encanta"]]],
+["Tu lema:",[["s","Dar es mejor que recibir"],["g","Cuanto menos, mejor"],["d","¡Más luces, más risas!"]]],
+["Empieza a nevar:",[["d","¡A hacer un muñeco de nieve!"],["g","Frío, barro y molestias"],["s","Preparo chocolate caliente para todos"]]],
+["Si tuvieras un trabajo en Navidad:",[["s","Repartir regalos"],["d","Fabricarlos y envolverlos"],["g","Ninguno, que me dejen en paz"]]],
+["Los vecinos ponen luces gigantes:",[["g","Quiero desenchufarlas"],["s","Les llevo galletas"],["d","¡Les ayudo a poner más!"]]],
+["Tu risa suena como…",[["s","Un «jo, jo, jo» profundo"],["d","Carcajadas contagiosas"],["g","Una risita maliciosa, rara vez"]]],
+["Termina la Navidad. ¿Cómo te sientes?",[["g","Por fin, paz"],["s","Orgulloso de haber hecho feliz a gente"],["d","Triste: quiero que sea Navidad otra vez"]]]
+];
+var R={
+s:["🎅","¡Eres Santa Claus!","Generoso, cálido y siempre pensando en los demás. Eres quien une a todos en la mesa y se acuerda de lo que cada uno quería. Jo, jo, jo."],
+g:["💚","¡Eres el Grinch!","Gruñón por fuera, pero con más corazón del que admites. Prefieres la calma al ruido, y cuando te encariñas, es de verdad. Eso sí: las luces del vecino, ni mirarlas."],
+d:["🧝","¡Eres un duende navideño!","Energía infinita, risas y ganas de hacerlo todo más divertido. Contagias la ilusión a cualquiera. Mejor que alguien te sujete antes de tu cuarta taza de chocolate."]
+};
+var NAMES={s:"🎅 Santa",g:"💚 Grinch",d:"🧝 Duende"};
+var app=document.getElementById("app"),i,pts,hist;
+function start(){i=-1;pts={s:0,g:0,d:0};hist=[];
+app.innerHTML='<div class="big">🎄</div><h1>¿Santa, Grinch o duende?</h1><p>5 rondas de 3 preguntas. Contesta rápido y sin pensarlo mucho: al final te digo cuál de los tres eres.</p><button class="go" id="st">Empezar</button>';
+document.getElementById("st").onclick=next}
+function next(){i++;if(i>=Q.length)return finish();
+var r=Math.floor(i/3)+1,q=i%3+1,h='<p class="muted">Ronda '+r+' de 5 · Pregunta '+q+' de 3</p><div class="bar"><i style="width:'+(i/Q.length*100)+'%"></i></div><h1 style="font-size:21px">'+Q[i][0]+'</h1>';
+Q[i][1].forEach(function(o,k){h+='<button class="opt" data-k="'+k+'">'+o[1]+'</button>'});
+app.innerHTML=h;
+Array.prototype.forEach.call(app.querySelectorAll(".opt"),function(b){b.onclick=function(){var t=Q[i][1][+b.dataset.k][0];pts[t]++;hist.push(t);next()}})}
+function finish(){var m=Math.max(pts.s,pts.g,pts.d),w=null;
+for(var k=hist.length-1;k>=0;k--){if(pts[hist[k]]===m){w=hist[k];break}}
+var r=R[w];
+app.className="card res";
+app.innerHTML='<div class="big">'+r[0]+'</div><h1>'+r[1]+'</h1><p>'+r[2]+'</p><div class="pts"><div>'+NAMES.s+'<br><b>'+pts.s+'</b></div><div>'+NAMES.g+'<br><b>'+pts.g+'</b></div><div>'+NAMES.d+'<br><b>'+pts.d+'</b></div></div><button class="go" id="re">Repetir el test</button>';
+document.getElementById("re").onclick=function(){app.className="card";start()}}
+start();
+</script>
+</body>
+</html>
